@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Tahlil — AgroAIoT{% endblock %}
+{% block breadcrumb %}Tahlil{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block body %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow">MA’LUMOTLAR TAHLILI</div>
+    <h1>Dala tahlili</h1>
+    <p>SQLite’dagi tarixiy datchik o‘lchovlari va trendlar.</p>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" type="button" data-range="24">24 ta o‘lchov</button>
+    <button class="filter-btn" type="button" data-range="72">72 ta o‘lchov</button>
+  </div>
+</div>
+
+<div class="analytics-grid">
+  <div class="panel large-chart">
+    <div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot"></span><h2>Tuproq namligi tarixi</h2></div><span>So‘nggi o‘lchovlar bo‘yicha foiz</span></div><span class="chart-badge">0–100%</span></div>
+    <div class="chart-wrap"><canvas id="analyticsSoil"></canvas></div>
+  </div>
+  <div class="panel large-chart">
+    <div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot panel-dot-orange"></span><h2>Harorat</h2></div><span>Tashqi muhit ma’lumotlari</span></div><span class="chart-badge">°C</span></div>
+    <div class="chart-wrap"><canvas id="analyticsTemp"></canvas></div>
+  </div>
+  <div class="panel large-chart">
+    <div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot panel-dot-blue"></span><h2>Havo namligi</h2></div><span>Tashqi muhit ma’lumotlari</span></div><span class="chart-badge">%</span></div>
+    <div class="chart-wrap"><canvas id="analyticsHumidity"></canvas></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script>window.AGRO_DATA = {{ history|tojson }};</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

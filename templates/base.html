@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#06100c">
+  <title>{% block title %}AgroAIoT — Aqlli Qishloq Xo‘jaligi Platformasi{% endblock %}</title>
+  <meta name="description" content="AgroAIoT — AI va IoT asosida issiqxona va dalalarni real vaqtda monitoring qilish platformasi.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+
+  <!-- Typography: Plus Jakarta Sans + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+{% set is_app_view = not public_page|default(false) and current_user.is_authenticated %}
+
+<body class="{{ 'app-page' if is_app_view else 'public-page' }}"
+      data-notification-frequency="{{ current_user.notification_frequency if current_user.is_authenticated else 'immediate' }}"
+      data-fallback-lat="{{ config.DEFAULT_LATITUDE }}"
+      data-fallback-lon="{{ config.DEFAULT_LONGITUDE }}"
+      data-fallback-location="{{ config.DEFAULT_LOCATION_NAME }}">
+
+  <!-- Flash Messages (Server-side notifications) -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" role="region" aria-label="Tizim xabarlari" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}" role="alert">
+            <span class="flash-icon" data-lucide="{{ 'check-circle-2' if category == 'success' else 'alert-triangle' if category == 'warning' else 'info' if category == 'info' else 'circle-alert' }}"></span>
+            <span class="flash-text">{{ message }}</span>
+            <button class="flash-close" type="button" aria-label="Xabarni yopish" data-dismiss-flash>
+              <span data-lucide="x"></span>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if is_app_view %}
+    <div class="app-shell">
+      {% include "_sidebar.html" %}
+      <div class="mobile-overlay" data-sidebar-overlay aria-hidden="true"></div>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="icon-btn hamburger-btn" type="button" aria-label="Menyuni ochish" aria-expanded="false" data-sidebar-toggle>
+              <span data-lucide="menu"></span>
+            </button>
+            <nav class="breadcrumb-wrap" aria-label="Sahifa yo‘li">
+              <a href="{{ url_for('dashboard') }}" class="breadcrumb-muted">AgroAIoT</a>
+              <span class="breadcrumb-separator">/</span>
+              <span class="breadcrumb-current">{% block breadcrumb %}Boshqaruv paneli{% endblock %}</span>
+            </nav>
+          </div>
+
+          <div class="topbar-actions">
+            <!-- Mode / Subscription Status Badge -->
+            {% set is_iot_active = current_user.subscription_plan in ['pro_iot', 'pro', 'enterprise', 'iot'] %}
+            <a href="{{ url_for('settings') }}" class="mode-badge {{ 'mode-iot' if is_iot_active else 'mode-demo' }}" title="Rejimni o‘zgartirish">
+              <span class="pulse-dot"></span>
+              <span>{{ 'IoT Sensor Faol' if is_iot_active else 'Demo Rejim' }}</span>
+            </a>
+
+            <!-- Alerts Shortcut -->
+            <a class="topbar-icon-link" href="{{ url_for('alerts') }}" aria-label="Ogohlantirishlar" title="Ogohlantirishlar">
+              <span data-lucide="bell"></span>
+              {% if unread_alerts_count|default(0) > 0 %}
+                <span class="notification-dot"></span>
+              {% endif %}
+            </a>
+
+            <!-- User Profile Pill -->
+            <a href="{{ url_for('settings') }}" class="topbar-user" title="Profil sozlamalari">
+              {% if current_user.avatar_url %}
+                <img src="{{ current_user.avatar_url }}" alt="{{ current_user.full_name }}" class="avatar avatar-sm" loading="lazy">
+              {% else %}
+                <span class="avatar avatar-sm">{{ current_user.initials }}</span>
+              {% endif %}
+              <div class="topbar-user-copy">
+                <strong>{{ current_user.full_name }}</strong>
+                <span>{{ current_user.role|role_uz }}</span>
+              </div>
+            </a>
+          </div>
+        </header>
+
+        <main class="page-content" id="mainContent">
+          {% block body %}{% endblock %}
+        </main>
+      </div>
+    </div>
+  {% else %}
+    <main class="public-content" id="mainContent">
+      {% block public_body %}{% endblock %}
+      {% if self.body() and not self.public_body() %}
+        {{ self.body() }}
+      {% endif %}
+    </main>
+  {% endif %}
+
+  <!-- Client-side Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

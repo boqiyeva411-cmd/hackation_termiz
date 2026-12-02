@@ -1,0 +1,464 @@
+/* ==========================================================================
+   AgroAIoT — Plant Diagnosis & Result Views (diagnosis.css)
+   ========================================================================== */
+
+/* 1. Upload & Diagnose Layout */
+.diagnosis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.75fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.diagnosis-upload-panel,
+.diagnosis-info-panel,
+.diagnosis-section-card,
+.diagnosis-hero-card,
+.risk-card {
+  overflow: hidden;
+}
+
+.diagnosis-form {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+/* Interactive Drag & Drop Zone */
+.upload-dropzone {
+  position: relative;
+  min-height: 270px;
+  border: 1.5px dashed rgba(31, 143, 93, 0.42);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, rgba(31, 143, 93, 0.05), rgba(59, 123, 227, 0.04));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.is-dragover {
+  border-color: var(--green-600);
+  box-shadow: 0 12px 30px rgba(31, 143, 93, 0.1);
+  transform: translateY(-1px);
+}
+
+.upload-dropzone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-placeholder {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 20px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.upload-placeholder strong {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.upload-placeholder span {
+  font-size: 13px;
+}
+
+.upload-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--mint);
+  border: 1px solid var(--mint-border);
+  color: var(--green-700);
+}
+
+.upload-preview {
+  display: none;
+  width: 100%;
+  height: 100%;
+  max-height: 390px;
+  object-fit: cover;
+}
+
+.upload-dropzone.has-preview .upload-placeholder { display: none; }
+.upload-dropzone.has-preview .upload-preview { display: block; }
+
+/* Active Crop & Moisture Context Cards */
+.active-crop-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--mint-border);
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--green-700);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.active-crop-hint svg {
+  color: var(--green-600);
+  flex: none;
+  margin-top: 2px;
+}
+
+.moisture-context-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 15px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  border-radius: 15px;
+}
+
+.moisture-context-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #eaf2ff;
+  color: var(--blue);
+  flex: none;
+}
+
+.context-kicker {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted-2);
+  font-weight: 800;
+}
+
+.moisture-context-card strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.moisture-context-card p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 0;
+  line-height: 1.55;
+}
+
+/* Info Sidebar List */
+.diagnosis-info-list {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+}
+
+.diagnosis-info-list > div {
+  display: flex;
+  gap: 12px;
+  padding: 13px;
+  border-radius: 14px;
+  transition: background 0.18s ease;
+}
+
+.diagnosis-info-list > div:hover {
+  background: var(--surface-soft);
+}
+
+.diagnosis-info-list > div > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--green-600);
+  flex: none;
+  margin-top: 2px;
+}
+
+.diagnosis-info-list p { margin: 0; }
+.diagnosis-info-list strong { display: block; font-size: 14px; color: var(--ink); }
+.diagnosis-info-list small { display: block; font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 3px; }
+
+/* 2. Diagnosis Result View */
+.diagnosis-result-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  gap: 18px;
+}
+
+.diagnosis-hero-card {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 22px;
+  padding: 18px;
+}
+
+.diagnosis-image-wrap {
+  min-height: 260px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.diagnosis-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.diagnosis-hero-copy {
+  padding: 6px 4px;
+}
+
+.diagnosis-hero-copy .source-badge {
+  display: inline-flex;
+  margin-bottom: 18px;
+}
+
+.diagnosis-hero-copy h2 {
+  font-size: clamp(22px, 2.6vw, 28px);
+  line-height: 1.15;
+  margin: 6px 0 12px;
+  color: var(--ink);
+}
+
+.diagnosis-hero-copy p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.diagnosis-confidence {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.diagnosis-confidence strong {
+  padding: 5px 11px;
+  background: var(--mint);
+  color: var(--green-700);
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+/* Risk Card */
+.risk-card {
+  padding: 18px;
+}
+
+.risk-big {
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.risk-big strong { display: block; font-size: 18px; color: var(--ink); }
+.risk-big span { display: block; color: var(--muted); line-height: 1.6; font-size: 13px; margin-top: 6px; }
+.risk-big.yuqori { background: #fff2f3; border-color: #f6ccd0; }
+.risk-big.o‘rta,
+.risk-big.orta { background: #fff9ec; border-color: #f3dfb0; }
+.risk-big.past { background: var(--mint); border-color: var(--mint-border); }
+
+/* Treatment, Actions & Differential Analysis */
+.diagnosis-section-card {
+  padding-bottom: 18px;
+}
+
+.treatment-list,
+.action-list {
+  padding: 0 20px;
+}
+
+.treatment-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+
+.treatment-item:last-child { border-bottom: 0; }
+.treatment-item svg { width: 17px; height: 17px; color: var(--green-600); flex: none; margin-top: 3px; }
+
+.diagnosis-warning {
+  display: flex;
+  gap: 10px;
+  margin: 14px 20px 0;
+  padding: 12px 14px;
+  background: #fff9ed;
+  border: 1px solid #f2deb2;
+  border-radius: 13px;
+  color: #7d6234;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.diagnosis-warning svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.action-list {
+  list-style: none;
+  margin: 0;
+}
+
+.action-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.action-list li:last-child { border-bottom: 0; }
+
+.action-list li > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--mint);
+  color: var(--green-700);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+
+.action-list p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.diagnosis-full { grid-column: 1 / -1; }
+
+.diagnosis-prose {
+  padding: 0 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.result-subsection {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.result-subsection strong,
+.differential-box strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.result-subsection ul,
+.differential-box ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.differential-box {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.empty-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 3. Diagnosis History Grid */
+.diagnosis-history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.diagnosis-history-card {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+}
+
+.diagnosis-history-card > img {
+  width: 124px;
+  height: 124px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.diagnosis-history-copy h2 { font-size: 16px; line-height: 1.3; margin: 4px 0; }
+.diagnosis-history-copy p { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+.diagnosis-history-copy details summary { font-size: 13px; font-weight: 600; color: var(--green-700); cursor: pointer; }
+.diagnosis-history-copy pre {
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+
+/* 4. Responsive */
+@media (max-width: 980px) {
+  .diagnosis-grid,
+  .diagnosis-result-grid,
+  .diagnosis-hero-card,
+  .diagnosis-history-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .diagnosis-image-wrap { min-height: 220px; }
+  .diagnosis-full { grid-column: auto; }
+}
+
+@media (max-width: 640px) {
+  .diagnosis-form { padding: 16px; }
+  .upload-dropzone { min-height: 210px; }
+  .diagnosis-history-card { grid-template-columns: 92px minmax(0, 1fr); }
+  .diagnosis-history-card > img { width: 92px; height: 92px; }
+}

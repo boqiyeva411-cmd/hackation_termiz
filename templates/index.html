@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% set public_page = true %}
+
+{% block title %}AgroAIoT — Issiqxona va Dalalar Uchun AI + IoT Monitoring Platformasi{% endblock %}
+
+{% block public_body %}
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="AgroAIoT Bosh sahifa">
+      <span class="brand-mark"><span data-lucide="sprout"></span></span>
+      <span class="brand-copy">Agro<span>AI</span>oT</span>
+    </a>
+
+    <nav class="main-nav" id="publicNav" aria-label="Platforma navigatsiyasi">
+      <a href="#features">Imkoniyatlar</a>
+      <a href="#how">Qanday ishlaydi</a>
+      <a href="#ai">AI Tashxis</a>
+      <a href="#pricing">Tariflar</a>
+    </nav>
+
+    <div class="site-actions">
+      {% if current_user.is_authenticated %}
+        <a class="btn btn-primary" href="{{ url_for('dashboard') }}">
+          <span>Boshqaruv paneli</span>
+          <span data-lucide="arrow-up-right"></span>
+        </a>
+      {% else %}
+        <a class="btn btn-ghost" href="{{ url_for('login') }}">Kirish</a>
+        <a class="btn btn-primary" href="{{ url_for('signup') }}">Bepul boshlash</a>
+      {% endif %}
+
+      <button class="icon-btn mobile-nav-toggle" type="button" aria-label="Menyuni ochish" aria-expanded="false" data-public-nav-toggle>
+        <span data-lucide="menu"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-ambient-glow" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">
+        <span class="pulse-dot"></span>
+        <span>AQLLI QISHLOQ XO‘JALIGI OS • AI + IoT</span>
+      </div>
+
+      <h1>Hosilni yo‘qotishdan oldin <span>AI va datchiklar</span> bilan oldini oling.</h1>
+
+      <p class="hero-subtitle">
+        AgroAIoT issiqxona va dalalardagi tuproq namligi, mikroiqlim hamda o‘simlik barglarini real vaqtda tahlil qilib, kasalliklarni 3–4 kun oldin aniqlaydi va aniq sug‘orish tavsiyalarini beradi.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('signup') }}">
+          <span>{{ 'Ish maydoniga o‘tish' if current_user.is_authenticated else 'Datchiksiz sinab ko‘rish' }}</span>
+          <span data-lucide="arrow-up-right"></span>
+        </a>
+        <a class="btn btn-secondary btn-lg" href="#how">
+          <span data-lucide="layers"></span>
+          <span>Arxitektura</span>
+        </a>
+      </div>
+
+      <div class="hero-proof">
+        <span><span data-lucide="check-circle-2"></span>Datchiksiz Demo rejim</span>
+        <span><span data-lucide="check-circle-2"></span>AI Barg tashxisi</span>
+        <span><span data-lucide="check-circle-2"></span>24/7 Mikroiqlim nazorati</span>
+      </div>
+    </div>
+
+    <!-- Live Interactive Preview Card -->
+    <div class="hero-visual">
+      <div class="field-card glass-card">
+        <div class="field-top">
+          <div class="field-title-group">
+            <span class="field-badge">ISSIQXONA #01 • POMIDOR</span>
+            <strong>Markaziy blok monitoringi</strong>
+          </div>
+          <span class="online-dot"><span class="pulse-dot"></span>Jonli oqim</span>
+        </div>
+
+        <div class="field-map">
+          <div class="map-grid"></div>
+          <div class="sensor-pin pin-one" title="Tuproq namligi: 68%">
+            <span data-lucide="droplets"></span>
+            <span class="pin-tooltip">68%</span>
+          </div>
+          <div class="sensor-pin pin-two" title="O‘simlik holati: Sog‘lom">
+            <span data-lucide="sprout"></span>
+            <span class="pin-tooltip">98%</span>
+          </div>
+          <div class="sensor-pin pin-three" title="Harorat: 26.4°C">
+            <span data-lucide="thermometer"></span>
+            <span class="pin-tooltip">26.4°</span>
+          </div>
+
+          <div class="ai-insight-floating">
+            <span class="ai-spark"><span data-lucide="sparkles"></span></span>
+            <div>
+              <small>AI Tavsiya • Hozir</small>
+              <p>Namlik optimal darajada. Kechki sug‘orishni 15% ga kamaytirish tavsiya etiladi.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat-box">
+            <small>Tuproq namligi</small>
+            <strong class="mono-num">68.4%</strong>
+            <span class="trend-up">Normal</span>
+          </div>
+          <div class="mini-stat-box">
+            <small>Havo harorati</small>
+            <strong class="mono-num">26.4°C</strong>
+            <span class="trend-up">Optimal</span>
+          </div>
+          <div class="mini-stat-box">
+            <small>Kasallik xavfi</small>
+            <strong class="mono-num">Past</strong>
+            <span class="trend-safe">Xavfsiz</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS BAR -->
+<section class="stats-section" aria-label="Platforma ko‘rsatkichlari">
+  <div class="container stats-grid">
+    <div class="stat-card">
+      <small>ERTA ANIQLASH</small>
+      <strong class="mono-num">3–4 kun</strong>
+      <span>Kasallik alomatlaridan oldin</span>
+    </div>
+    <div class="stat-card">
+      <small>SUV TEJAMKORLIGI</small>
+      <strong class="mono-num">30% gacha</strong>
+      <span>Aniq namlik nazorati hisobiga</span>
+    </div>
+    <div class="stat-card">
+      <small>MONITORING</small>
+      <strong class="mono-num">24/7</strong>
+      <span>Uzluksiz telemetriya va tarix</span>
+    </div>
+    <div class="stat-card">
+      <small>MOSLASHUVCHANLIK</small>
+      <strong class="mono-num">2 rejim</strong>
+      <span>Hududiy Demo va IoT Datchik</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section id="features" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">IMKONIYATLAR</div>
+      <h2>Ekishdan hosilgacha to‘liq nazorat</h2>
+      <p class="section-lead">Kichik issiqxonalardan tortib yirik agroklasterlargacha moslashuvchi yagona raqamli ekotizim.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-icon"><span data-lucide="droplets"></span></div>
+        <h3>Tuproq va mikroiqlim</h3>
+        <p>Tuproq namligi, havo harorati va nisbiy namlikni real vaqt rejimida kuzatish va kritik chegaralarni belgilash.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon"><span data-lucide="scan-search"></span></div>
+        <h3>AI Barg tashxisi</h3>
+        <p>O‘simlik bargini suratga oling — kompyuter ko‘rishi va AI kasallik turini aniqlab, davolash rejasini beradi.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon"><span data-lucide="sparkles"></span></div>
+        <h3>Aqlli agronom tavsiyasi</h3>
+        <p>Ob-havo prognozi va datchik ko‘rsatkichlarini birlashtirib, qachon va qancha sug‘orish bo‘yicha aniq ko‘rsatma.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon"><span data-lucide="bell-ring"></span></div>
+        <h3>Tezkor ogohlantirishlar</h3>
+        <p>Harorat keskin tushganda yoki tuproq qurib qolganda darhol panel va bildirishnomalar orqali xabar berish.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon"><span data-lucide="chart-no-axes-combined"></span></div>
+        <h3>Tarixiy tahlil va eksport</h3>
+        <p>Haftalik va oylik o‘zgarishlarni interaktiv grafiklarda tahlil qilish va hisobotlarni yuklab olish.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon"><span data-lucide="cpu"></span></div>
+        <h3>Plug &amp; Play IoT</h3>
+        <p>Hozircha datchigingiz yo‘qmi? Hududingiz ob-havosi asosida Demo rejimda boshlang, keyin IoT modulini ulang.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section section-muted">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">QANDAY ISHLAYDI</div>
+      <h2>Datchik signalidan fermer qarorigacha 5 qadam</h2>
+    </div>
+
+    <div class="flow-grid">
+      <div class="flow-step">
+        <span class="step-num mono-num">01</span>
+        <b>O‘lchov</b>
+        <small>Datchik yoki ob-havo API ma’lumot oladi</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span data-lucide="arrow-right"></span></div>
+
+      <div class="flow-step">
+        <span class="step-num mono-num">02</span>
+        <b>Uzatish</b>
+        <small>Mikrokontroller serverga xavfsiz yuboradi</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span data-lucide="arrow-right"></span></div>
+
+      <div class="flow-step">
+        <span class="step-num mono-num">03</span>
+        <b>Saqlash</b>
+        <small>Telemetriya va tarix bazada qayd etiladi</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span data-lucide="arrow-right"></span></div>
+
+      <div class="flow-step">
+        <span class="step-num mono-num">04</span>
+        <b>AI Tahlil</b>
+        <small>Anomaliya va kasallik xavfi baholanadi</small>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"><span data-lucide="arrow-right"></span></div>
+
+      <div class="flow-step">
+        <span class="step-num mono-num">05</span>
+        <b>Harakat</b>
+        <small>Fermer tayyor tavsiya asosida ish ko‘radi</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING / PLANS -->
+<section id="pricing" class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">TARIFLAR</div>
+      <h2>Har bir xo‘jalik uchun mos yechim</h2>
+      <p class="section-lead">Datchiksiz bepul sinab ko‘ring yoki to‘liq IoT to‘plami bilan issiqxonangizni avtomatlashtiring.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-header">
+          <span class="plan-badge">Boshlang‘ich</span>
+          <h3>Demo / Bepul</h3>
+          <div class="plan-price"><strong class="mono-num">$0</strong><span>/ oyiga</span></div>
+          <p>Datchiksiz holda hududiy ob-havo va AI barg tashxisini sinab ko‘rish uchun.</p>
+        </div>
+        <ul class="plan-features">
+          <li><span data-lucide="check"></span>Hududiy ob-havo asosida monitoring</li>
+          <li><span data-lucide="check"></span>AI o‘simlik kasalliklari tashxisi</li>
+          <li><span data-lucide="check"></span>Asosiy agronom tavsiyalari</li>
+          <li><span data-lucide="check"></span>1 ta virtual dala / issiqxona</li>
+        </ul>
+        <a href="{{ url_for('signup') }}" class="btn btn-secondary btn-block">Bepul boshlash</a>
+      </div>
+
+      <div class="pricing-card pricing-featured">
+        <div class="plan-header">
+          <span class="plan-badge badge-pro">Tavsiya etiladi</span>
+          <h3>IoT Pro To‘plam</h3>
+          <div class="plan-price"><strong class="mono-num">$49</strong><span>/ 1-yil (IoT qurilma bilan)</span></div>
+          <p>To‘liq datchiklar to‘plami va real vaqt nazorati (2-yildan boshlab $11/yil).</p>
+        </div>
+        <ul class="plan-features">
+          <li><span data-lucide="check"></span>Tuproq va havo IoT datchiklar moduli</li>
+          <li><span data-lucide="check"></span>24/7 real vaqt telemetriya va grafiklar</li>
+          <li><span data-lucide="check"></span>Cheksiz AI barg tashxisi va tahlil</li>
+          <li><span data-lucide="check"></span>Kritik holatlar uchun tezkor ogohlantirish</li>
+        </ul>
+        <a href="{{ url_for('signup') }}" class="btn btn-primary btn-block">IoT Pro ni ulash</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section id="ai" class="cta-section">
+  <div class="container cta-box">
+    <div class="cta-copy">
+      <div class="eyebrow">AI AGRONOM YORDAMCHI</div>
+      <h2>Raqamlarni aniq harakatga aylantiring.</h2>
+      <p>Hoziroq ro‘yxatdan o‘ting va issiqxonangiz holatini sun’iy intellekt nazoratiga topshiring.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-light btn-lg" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('signup') }}">
+        <span>Boshqaruv panelini ochish</span>
+        <span data-lucide="arrow-right"></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-copy">Agro<span>AI</span>oT</span>
+      <span class="footer-sep">•</span>
+      <span>Aqlli qishloq xo‘jaligi ekotizimi</span>
+    </div>
+    <div class="footer-copy">© 2026 AgroAIoT. Barcha huquqlar himoyalangan.</div>
+  </div>
+</footer>
+{% endblock %}

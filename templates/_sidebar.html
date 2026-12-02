@@ -1,0 +1,115 @@
+{% set ep = request.endpoint or '' %}
+{% set is_diagnose_section = ep in ['diagnose', 'diagnosis_result', 'diagnoses'] %}
+{% set is_iot_active = current_user.subscription_plan in ['pro', 'enterprise', 'iot'] %}
+
+<aside class="sidebar" data-sidebar aria-label="Yon boshqaruv paneli">
+  <!-- Brand & Mobile Close -->
+  <div class="sidebar-header">
+    <a class="brand brand-dashboard" href="{{ url_for('dashboard') }}" aria-label="AgroAIoT Boshqaruv paneli">
+      <span class="brand-mark">
+        <span data-lucide="sprout"></span>
+      </span>
+      <div class="brand-text">
+        <span class="brand-copy">Agro<span>AI</span>oT</span>
+        <span class="brand-sub">Smart Greenhouse OS</span>
+      </div>
+    </a>
+
+    <button class="icon-btn sidebar-close-btn" type="button" aria-label="Menyuni yopish" data-sidebar-close>
+      <span data-lucide="x"></span>
+    </button>
+  </div>
+
+  <!-- Scrollable Navigation -->
+  <div class="sidebar-body">
+    <nav class="side-nav" aria-label="Asosiy navigatsiya">
+      <div class="nav-section-label">ISH MAYDONI</div>
+
+      <a class="nav-item {{ 'active' if ep == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">
+        <span class="nav-icon" data-lucide="layout-dashboard"></span>
+        <span class="nav-label">Boshqaruv paneli</span>
+      </a>
+
+      <a class="nav-item {{ 'active' if ep == 'sensors' else '' }}" href="{{ url_for('sensors') }}">
+        <span class="nav-icon" data-lucide="radio-tower"></span>
+        <span class="nav-label">Datchiklar</span>
+        <span class="nav-pill {{ 'pill-live' if is_iot_active else 'pill-demo' }}">
+          {{ 'IoT' if is_iot_active else 'Demo' }}
+        </span>
+      </a>
+
+      <a class="nav-item {{ 'active' if ep == 'analytics' else '' }}" href="{{ url_for('analytics') }}">
+        <span class="nav-icon" data-lucide="chart-no-axes-combined"></span>
+        <span class="nav-label">Tahlil</span>
+      </a>
+
+      <a class="nav-item {{ 'active' if ep == 'alerts' else '' }}" href="{{ url_for('alerts') }}">
+        <span class="nav-icon" data-lucide="bell-ring"></span>
+        <span class="nav-label">Ogohlantirishlar</span>
+        {% if unread_alerts_count|default(0) > 0 %}
+          <span class="nav-badge">{{ unread_alerts_count }}</span>
+        {% endif %}
+      </a>
+
+      <a class="nav-item {{ 'active' if ep == 'recommendations' else '' }}" href="{{ url_for('recommendations') }}">
+        <span class="nav-icon" data-lucide="sparkles"></span>
+        <span class="nav-label">AI tavsiyalari</span>
+      </a>
+
+      <a class="nav-item {{ 'active' if is_diagnose_section else '' }}" href="{{ url_for('diagnose') }}">
+        <span class="nav-icon" data-lucide="scan-search"></span>
+        <span class="nav-label">O‘simlik tashxisi</span>
+      </a>
+
+      <div class="nav-section-label nav-section-lower">TIZIM VA HISOB</div>
+
+      <a class="nav-item {{ 'active' if ep == 'settings' else '' }}" href="{{ url_for('settings') }}">
+        <span class="nav-icon" data-lucide="settings-2"></span>
+        <span class="nav-label">Sozlamalar</span>
+      </a>
+
+      <a class="nav-item" href="{{ url_for('index') }}">
+        <span class="nav-icon" data-lucide="globe"></span>
+        <span class="nav-label">Asosiy veb-sayt</span>
+        <span class="nav-external" data-lucide="arrow-up-right"></span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Compact Footer & Profile -->
+  <div class="sidebar-bottom">
+    <div class="profile-widget" data-profile-widget>
+      <button class="profile-trigger" type="button" aria-expanded="false" data-profile-toggle>
+        {% if current_user.avatar_url %}
+          <img src="{{ current_user.avatar_url }}" alt="{{ current_user.full_name }}" class="avatar avatar-md" loading="lazy">
+        {% else %}
+          <span class="avatar avatar-md">{{ current_user.initials }}</span>
+        {% endif %}
+        <span class="profile-copy">
+          <strong>{{ current_user.full_name }}</strong>
+          <span>{{ current_user.email }}</span>
+        </span>
+        <span class="profile-chevron" data-lucide="chevrons-up-down"></span>
+      </button>
+
+      <div class="profile-menu" data-profile-menu>
+        <a href="{{ url_for('settings') }}#profile">
+          <span data-lucide="user-round"></span>
+          <span>Profil ma’lumotlari</span>
+        </a>
+        <a href="{{ url_for('settings') }}#system">
+          <span data-lucide="cpu"></span>
+          <span>IoT va rejim sozlamalari</span>
+        </a>
+        <div class="menu-divider"></div>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="logout-btn">
+            <span data-lucide="log-out"></span>
+            <span>Tizimdan chiqish</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,12 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+instance/
+static/uploads/avatars/*
+database/*.db
+
+!static/uploads/avatars/.gitkeep
+static/uploads/diagnoses/*
+!static/uploads/diagnoses/.gitkeep

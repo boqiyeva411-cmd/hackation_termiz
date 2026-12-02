@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Datchiklar — AgroAIoT{% endblock %}
+{% block breadcrumb %}Datchiklar{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block body %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow">DATCHIKLAR TARMOQI</div>
+    <h1>Ulangan datchiklar</h1>
+    <p>AgroAIoT kuzatuv nuqtalarining joriy holati.</p>
+  </div>
+  <div class="page-header-actions">
+    <span class="live-status"><span class="pulse-dot"></span>Tarmoq onlayn</span>
+  </div>
+</div>
+
+<div class="sensor-summary-grid">
+  <div class="summary-card"><span class="summary-label">Faol datchiklar</span><strong>1</strong><span>SM-001 prototipi</span></div>
+  <div class="summary-card"><span class="summary-label">Uzatish usuli</span><strong>{{ 'Demo rejimi' if sensors[0].mode == 'demo' else 'Arduino' }}</strong><span>Joriy ma’lumot manbai</span></div>
+  <div class="summary-card"><span class="summary-label">Yangilanish</span><strong>10s</strong><span>Panel yangilanishi</span></div>
+</div>
+
+<div class="panel table-panel">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title-row"><span class="panel-dot"></span><h2>Datchiklar ro‘yxati</h2></div>
+      <span>SM-001 joriy prototip datchik hisoblanadi.</span>
+    </div>
+    <span class="table-live-state"><span class="pulse-dot pulse-dot-small"></span>Jonli ma’lumot</span>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Datchik</th><th>Turi</th><th>Qiymat</th><th>Holat</th><th>So‘nggi yangilanish</th><th>Rejim</th></tr>
+      </thead>
+      <tbody>
+      {% for sensor in sensors %}
+        <tr>
+          <td><strong>{{ sensor.id }}</strong></td>
+          <td>{{ sensor.type }}</td>
+          <td><span class="sensor-value">{{ sensor.value }}</span></td>
+          <td><span class="status-pill {{ sensor.status|lower }}">{{ sensor.status|status_uz }}</span></td>
+          <td>{{ sensor.last_update }}</td>
+          <td><span class="mode-badge">{{ 'Demo rejimi' if sensor.mode == 'demo' else 'Arduino' }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

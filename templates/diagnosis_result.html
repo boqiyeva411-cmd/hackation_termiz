@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Tahlil natijasi — AgroAIoT{% endblock %}
+{% block breadcrumb %}Tahlil natijasi{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/diagnosis.css') }}">{% endblock %}
+
+{% block body %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow">O‘SIMLIK TAHLILI</div>
+    <h1>{{ diagnosis.crop_name }} — tahlil natijasi</h1>
+    <p>Natija rasm, ekin turi va <strong>{{ reading.soil_moisture }}%</strong> tuproq namligi konteksti asosida tayyorlandi.</p>
+  </div>
+  <div class="page-header-actions"><a class="btn btn-primary" href="{{ url_for('diagnose') }}"><span data-lucide="scan-search"></span>Yangi tahlil</a></div>
+</div>
+
+<div class="diagnosis-result-grid">
+  <article class="panel diagnosis-hero-card">
+    <div class="diagnosis-image-wrap"><img src="{{ url_for('static', filename=diagnosis.image_path) }}" alt="{{ diagnosis.crop_name }} rasmi"></div>
+    <div class="diagnosis-hero-copy">
+      <span class="source-badge"><span data-lucide="sparkles"></span>Gemini Vision</span>
+      <span class="context-kicker">Kasallik / muammo</span>
+      <h2>{{ result.disease_name }}</h2>
+      <div class="diagnosis-confidence"><span>Ishonchlilik</span><strong>{{ result.confidence|capitalize }}</strong></div>
+      <p>{{ result.disease_risk }}</p>
+      {% if result.visual_findings %}
+        <div class="result-subsection"><strong>Rasmda ko‘ringan belgilar</strong><ul>{% for item in result.visual_findings %}<li>{{ item }}</li>{% endfor %}</ul></div>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="panel risk-card">
+    <div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot panel-dot-orange"></span><h2>Namlik tahlili</h2></div><span>Arduino o‘lchovi: {{ reading.soil_moisture }}%</span></div></div>
+    <div class="risk-big {{ result.moisture_risk_level|lower }}"><strong>{{ result.moisture_risk_label }}</strong><span>{{ result.moisture_analysis }}</span></div>
+  </article>
+
+  <article class="panel diagnosis-section-card">
+    <div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot panel-dot-ai"></span><h2>Mahalliy vositalar</h2></div><span>Faqat rasm tashxisi bilan mos kelgan variantlar.</span></div></div>
+    {% if result.local_treatments %}
+      <div class="treatment-list">
+        {% for item in result.local_treatments %}<div class="treatment-item"><span data-lucide="shield-plus"></span><span>{{ item }}</span></div>{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-inline"><span data-lucide="info"></span><span>AI aniq dori nomini xavfsiz tavsiya qilish uchun yetarli belgi topmadi.</span></div>
+    {% endif %}
+    <div class="diagnosis-warning"><span data-lucide="triangle-alert"></span><span>Mahsulot yorlig‘i, ekin uchun ro‘yxatdan o‘tganligi, doza va kutish muddatini mahalliy vakolatli manba yoki agrotexnik mutaxassis bilan tekshiring.</span></div>
+  </article>
+
+  <article class="panel diagnosis-section-card">
+    <div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot"></span><h2>Amaliy tavsiyalar</h2></div><span>Keyingi qadamlar.</span></div></div>
+    {% if result.differential_diagnoses %}<div class="differential-box"><strong>Muqobil ehtimollar</strong><ul>{% for item in result.differential_diagnoses %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+    <ol class="action-list">
+      {% for item in result.practical_recommendations %}<li><span>{{ loop.index }}</span><p>{{ item }}</p></li>{% endfor %}
+    </ol>
+  </article>
+
+  <article class="panel diagnosis-section-card diagnosis-full">
+    <div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot panel-dot-blue"></span><h2>Ekin bo‘yicha tavsiya</h2></div><span>O‘zbekiston sharoitiga mos umumiy yo‘nalish.</span></div></div>
+    <p class="diagnosis-prose">{{ result.crop_advice }}</p>
+    {% if result.warning %}<div class="diagnosis-warning"><span data-lucide="info"></span><span>{{ result.warning }}</span></div>{% endif %}
+  </article>
+</div>
+{% endblock %}

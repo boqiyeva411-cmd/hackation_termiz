@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+{% block title %}Sozlamalar — AgroAIoT{% endblock %}
+{% block breadcrumb %}Sozlamalar{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="page-header settings-header">
+  <div>
+    <div class="eyebrow">HISOB MARKAZI</div>
+    <h1>Foydalanuvchi profili va hisob sozlamalari</h1>
+    <p>Shaxsiy ma’lumotlar, xavfsizlik va AgroAIoT ish maydoni sozlamalari.</p>
+  </div>
+  <div class="account-chip">
+    <span class="avatar avatar-md">{{ current_user.initials }}</span>
+    <div class="account-chip-copy">
+      <strong>{{ current_user.role|role_uz }}</strong>
+      <span>Hisob roli</span>
+    </div>
+  </div>
+</div>
+
+<div class="settings-layout">
+  <aside class="settings-sidebar panel">
+    <button class="settings-tab active" type="button" data-settings-tab="profile" id="tab-profile">
+      <span class="settings-tab-icon"><span data-lucide="user-round"></span></span>
+      <span>
+        <strong>Shaxsiy ma’lumotlar</strong>
+        <small>Profil va aloqa</small>
+      </span>
+      <span data-lucide="chevron-right"></span>
+    </button>
+
+    <button class="settings-tab" type="button" data-settings-tab="security" id="tab-security">
+      <span class="settings-tab-icon"><span data-lucide="shield-check"></span></span>
+      <span>
+        <strong>Xavfsizlik</strong>
+        <small>Parol va 2FA</small>
+      </span>
+      <span data-lucide="chevron-right"></span>
+    </button>
+
+    <button class="settings-tab" type="button" data-settings-tab="system" id="tab-system">
+      <span class="settings-tab-icon"><span data-lucide="sliders-horizontal"></span></span>
+      <span>
+        <strong>Tizim va AI sozlamalari</strong>
+        <small>Obuna rejimi, IoT, API</small>
+      </span>
+      <span data-lucide="chevron-right"></span>
+    </button>
+
+    <div class="settings-side-note">
+      <span data-lucide="lock"></span>
+      <div>
+        <strong>Maxfiylik birinchi o‘rinda</strong>
+        <small>API kalitlari server tomonda shifrlangan holda boshqariladi va ochiq ko‘rsatilmaydi.</small>
+      </div>
+    </div>
+  </aside>
+
+  <div class="settings-content">
+    <!-- TAB 1: PROFIL -->
+    <section class="settings-panel" data-settings-panel="profile" id="profile">
+      <div class="settings-panel-heading">
+        <div>
+          <span class="eyebrow">PROFIL</span>
+          <h2>Shaxsiy ma’lumotlar</h2>
+          <p>Akkauntingizdagi ism, email, telefon va profil rasmini boshqaring.</p>
+        </div>
+      </div>
+
+      <form class="settings-form" action="{{ url_for('update_profile') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+        <div class="profile-upload-row">
+          <div class="profile-preview">
+            {% if current_user.avatar_url %}
+              <img src="{{ current_user.avatar_url }}" alt="{{ current_user.full_name }}" id="avatarPreview">
+            {% else %}
+              <div class="avatar avatar-xl" id="avatarPreview">{{ current_user.initials }}</div>
+            {% endif %}
+          </div>
+          <div>
+            <div class="upload-title">Profil rasmi</div>
+            <p class="upload-hint">PNG, JPG, JPEG yoki WEBP. Maksimum 2 MB tavsiya etiladi.</p>
+            <label class="btn btn-secondary btn-small upload-btn">
+              <span data-lucide="upload"></span>
+              <span>Rasm tanlash</span>
+              <input type="file" name="avatar" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-avatar-input hidden>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Ism-sharif</span>
+            <span class="input-wrap">
+              <span data-lucide="user-round"></span>
+              <input type="text" name="full_name" value="{{ current_user.full_name }}" autocomplete="name" required>
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Elektron pochta</span>
+            <span class="input-wrap">
+              <span data-lucide="mail"></span>
+              <input type="email" name="email" value="{{ current_user.email }}" autocomplete="email" required>
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Telefon raqami</span>
+            <span class="input-wrap">
+              <span data-lucide="phone"></span>
+              <input type="tel" name="phone" value="{{ current_user.phone or '' }}" placeholder="+998 90 123 45 67" autocomplete="tel">
+            </span>
+          </label>
+
+          <div class="read-only-card">
+            <span>Hisob roli</span>
+            <strong>{{ current_user.role|role_uz }}</strong>
+            <small>Rol o‘zgarishi tizim administratori tomonidan boshqariladi.</small>
+          </div>
+        </div>
+
+        <div class="settings-actions">
+          <button class="btn btn-primary" type="submit">
+            <span data-lucide="save"></span>
+            <span>O‘zgarishlarni saqlash</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 2: XAVFSIZLIK -->
+    <section class="settings-panel" data-settings-panel="security" id="security" hidden>
+      <div class="settings-panel-heading">
+        <div>
+          <span class="eyebrow">XAVFSIZLIK</span>
+          <h2>Parol va ikki bosqichli tasdiqlash</h2>
+          <p>Parolni almashtiring va authenticator asosidagi 2FA himoyasini boshqaring.</p>
+        </div>
+        <span class="security-state {{ 'enabled' if current_user.two_factor_enabled else '' }}">
+          <span class="pulse-dot pulse-dot-small"></span>
+          <span>{{ '2FA yoqilgan' if current_user.two_factor_enabled else '2FA o‘chiq' }}</span>
+        </span>
+      </div>
+
+      <form class="settings-form" action="{{ url_for('update_security') }}" method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+        <div class="security-banner">
+          <div class="security-banner-icon"><span data-lucide="shield"></span></div>
+          <div>
+            <strong>Parol xavfsizligi</strong>
+            <span>Parol serverda kriptografik hash ko‘rinishida saqlanadi. Yangi parol uchun kamida 8 ta belgi kiriting.</span>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Joriy parol</span>
+            <span class="input-wrap">
+              <span data-lucide="lock-keyhole"></span>
+              <input id="currentPassword" type="password" name="current_password" autocomplete="current-password" required>
+              <button type="button" class="input-action" data-password-toggle data-target="currentPassword" aria-label="Parolni ko‘rsatish">
+                <span data-lucide="eye"></span>
+              </button>
+            </span>
+          </label>
+          <div></div>
+
+          <label class="field">
+            <span>Yangi parol</span>
+            <span class="input-wrap">
+              <span data-lucide="key-round"></span>
+              <input id="newPassword" type="password" name="new_password" minlength="8" autocomplete="new-password" placeholder="O‘zgartirmaslik uchun bo‘sh qoldiring">
+              <button type="button" class="input-action" data-password-toggle data-target="newPassword" aria-label="Parolni ko‘rsatish">
+                <span data-lucide="eye"></span>
+              </button>
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Yangi parolni takrorlang</span>
+            <span class="input-wrap">
+              <span data-lucide="key-round"></span>
+              <input id="confirmNewPassword" type="password" name="confirm_new_password" minlength="8" autocomplete="new-password" placeholder="Yangi parolni qayta kiriting">
+            </span>
+          </label>
+        </div>
+
+        <div class="toggle-card">
+          <div class="toggle-icon"><span data-lucide="shield-check"></span></div>
+          <div class="toggle-copy">
+            <strong>Ikki bosqichli tasdiqlash (2FA)</strong>
+            <span>Authenticator ilovasidagi 6 xonali bir martalik kod bilan kirish xavfsizligini oshiradi.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" name="two_factor_enabled" id="twoFactorToggle" {{ 'checked' if current_user.two_factor_enabled else '' }}>
+            <span></span>
+          </label>
+        </div>
+
+        <div class="two-factor-setup" id="twoFactorSetup" hidden>
+          <div class="setup-heading">
+            <span data-lucide="scan-line"></span>
+            <div>
+              <strong>Authenticatorni sozlash</strong>
+              <span>Google Authenticator, Microsoft Authenticator yoki TOTP ilovasidan foydalaning.</span>
+            </div>
+          </div>
+          {% if two_factor_uri %}
+            <div class="secret-box">
+              <span>Maxfiy kalit</span>
+              <code>{{ current_user.two_factor_secret }}</code>
+            </div>
+            <a class="text-link" href="{{ two_factor_uri }}">Authenticator ilovasida ochish →</a>
+            <label class="field" style="margin-top: 12px;">
+              <span>Tasdiqlash kodi</span>
+              <span class="input-wrap">
+                <span data-lucide="hash"></span>
+                <input type="text" name="otp_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+              </span>
+            </label>
+            <p class="helper-text">Authenticator ilovasida ko‘rinadigan 6 xonali kodni kiriting va Saqlash tugmasini bosing.</p>
+          {% else %}
+            <p class="helper-text">Saqlash bosilganda tizim yangi TOTP maxfiy kaliti yaratadi. Keyin authenticator ilovangizga kalitni kiritib, kod bilan tasdiqlaysiz.</p>
+          {% endif %}
+        </div>
+
+        <div class="settings-actions">
+          <button class="btn btn-primary" type="submit">
+            <span data-lucide="shield-check"></span>
+            <span>Xavfsizlikni saqlash</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: TIZIM VA AI SOZLAMALARI -->
+    <div class="settings-stack" data-settings-panel="system" id="system" hidden>
+      <!-- Obuna va Demo rejimi kartasi -->
+      <section class="settings-panel">
+        <div class="settings-panel-heading">
+          <div>
+            <span class="eyebrow">AGROIOT REJIMI</span>
+            <h2>Demo va obuna rejimi</h2>
+            <p>Virtual IoT (datchiksiz hududiy tahlil) yoki jismoniy ESP32 qurilmali Pro rejimni tanlang.</p>
+          </div>
+          <span class="badge {{ 'badge-success' if current_user.subscription_plan == 'pro_iot' else 'badge-info' }}">
+            {{ 'IoT Pro ($49/yil)' if current_user.subscription_plan == 'pro_iot' else 'Virtual Demo (Bepul)' }}
+          </span>
+        </div>
+
+        <form method="post" action="{{ url_for('change_plan') }}" class="settings-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <div class="plan-switch-row">
+            <label class="field">
+              <span>Faol ish rejimi</span>
+              <span class="input-wrap">
+                <span data-lucide="layers"></span>
+                <select name="subscription_plan">
+                  <option value="free_virtual" {{ 'selected' if current_user.subscription_plan|default('free_virtual') == 'free_virtual' }}>
+                    Virtual IoT (Datchiksiz ob-havo va AI tahlili) — Bepul
+                  </option>
+                  <option value="pro_iot" {{ 'selected' if current_user.subscription_plan == 'pro_iot' }}>
+                    To‘liq IoT Pro (ESP32 datchiklar + Telegram ogohlantirish) — $49/yil
+                  </option>
+                </select>
+              </span>
+            </label>
+            <button class="btn btn-primary" type="submit">
+              <span data-lucide="refresh-cw"></span>
+              <span>Rejimni almashtirish</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Apparat, API va Bildirishnomalar kartasi -->
+      <section class="settings-panel">
+        <div class="settings-panel-heading">
+          <div>
+            <span class="eyebrow">TIZIM VA AI</span>
+            <h2>Qurilma, API va bildirishnomalar</h2>
+            <p>IoT ulanish porti, shaxsiy Gemini API kaliti va toast bildirishnomalar chastotasini boshqaring.</p>
+          </div>
+        </div>
+
+        <form class="settings-form" action="{{ url_for('update_system_settings') }}" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+          <div class="settings-section-title first">
+            <span data-lucide="radio-tower"></span>
+            <div>
+              <strong>IoT qurilmasi</strong>
+              <small>Arduino / ESP32 serial ulanish sozlamalari</small>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field">
+              <span>IoT qurilma porti</span>
+              <span class="input-wrap">
+                <span data-lucide="usb"></span>
+                <input type="text" name="serial_port" value="{{ current_user.serial_port or '' }}" placeholder="COM6 yoki /dev/ttyUSB0">
+              </span>
+              <small class="field-help">Bo‘sh qoldirilsa tizim muhiti porti yoki avtomatik virtual rejim ishlatiladi.</small>
+            </label>
+
+            <div class="system-info-card">
+              <div class="system-info-icon"><span data-lucide="cpu"></span></div>
+              <div>
+                <span>Tizim porti holati</span>
+                <strong>{{ 'Sozlangan' if system_serial_configured else 'Avto / Virtual rejim' }}</strong>
+                <small>Server muhiti sozlamasi</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section-title">
+            <span data-lucide="sparkles"></span>
+            <div>
+              <strong>API kalitlari</strong>
+              <small>Gemini AI agronom tahlili uchun shaxsiy kalit</small>
+            </div>
+          </div>
+
+          <div class="api-key-card">
+            <div class="api-key-status">
+              <div class="system-info-icon"><span data-lucide="key-round"></span></div>
+              <div>
+                <span>Gemini API holati</span>
+                <strong>{{ 'Shaxsiy kalit ulangan' if user_api_configured else 'Tizim kaliti / zaxira rejim' }}</strong>
+                <small>
+                  {{ 'Saqlangan foydalanuvchi kaliti serverda shifrlangan.' if user_api_configured else ('Tizim kaliti server muhitidan olinadi.' if gemini_configured else 'API kaliti topilmadi — lokal agronomik qoidalar ishlaydi.') }}
+                </small>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Yangi Gemini API kaliti</span>
+              <span class="input-wrap">
+                <span data-lucide="key"></span>
+                <input type="password" name="gemini_api_key" placeholder="AIzaSy... yangi kalitni kiriting" autocomplete="off">
+              </span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="clear_gemini_api">
+              <span>Saqlangan shaxsiy API kalitini o‘chirish</span>
+            </label>
+          </div>
+
+          <div class="settings-section-title">
+            <span data-lucide="bell-ring"></span>
+            <div>
+              <strong>Bildirishnomalar chastotasi</strong>
+              <small>Interfeysdagi tezkor toast ogohlantirishlari oralig‘i</small>
+            </div>
+          </div>
+
+          <div class="notification-options">
+            {% set nf = current_user.notification_frequency or 'immediate' %}
+            <label class="notification-option {{ 'selected' if nf == 'immediate' else '' }}">
+              <input type="radio" name="notification_frequency" value="immediate" {{ 'checked' if nf == 'immediate' else '' }}>
+              <span class="notification-option-icon"><span data-lucide="zap"></span></span>
+              <span><strong>Darhol</strong><small>Har bir chegara hodisasi darhol ko‘rsatiladi</small></span>
+            </label>
+
+            <label class="notification-option {{ 'selected' if nf == '5m' else '' }}">
+              <input type="radio" name="notification_frequency" value="5m" {{ 'checked' if nf == '5m' else '' }}>
+              <span class="notification-option-icon"><span data-lucide="timer"></span></span>
+              <span><strong>5 daqiqa</strong><small>Takroriy ogohlantirishlar 5 daqiqada bir</small></span>
+            </label>
+
+            <label class="notification-option {{ 'selected' if nf == '15m' else '' }}">
+              <input type="radio" name="notification_frequency" value="15m" {{ 'checked' if nf == '15m' else '' }}>
+              <span class="notification-option-icon"><span data-lucide="clock-3"></span></span>
+              <span><strong>15 daqiqa</strong><small>Takroriy ogohlantirishlar 15 daqiqada bir</small></span>
+            </label>
+
+            <label class="notification-option {{ 'selected' if nf == '1h' else '' }}">
+              <input type="radio" name="notification_frequency" value="1h" {{ 'checked' if nf == '1h' else '' }}>
+              <span class="notification-option-icon"><span data-lucide="hourglass"></span></span>
+              <span><strong>1 soat</strong><small>Takroriy ogohlantirishlar soatiga bir marta</small></span>
+            </label>
+
+            <label class="notification-option {{ 'selected' if nf == 'off' else '' }}">
+              <input type="radio" name="notification_frequency" value="off" {{ 'checked' if nf == 'off' else '' }}>
+              <span class="notification-option-icon"><span data-lucide="bell-off"></span></span>
+              <span><strong>O‘chiq</strong><small>Ekran bildirishnomalarini butunlay o‘chirish</small></span>
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn btn-primary" type="submit">
+              <span data-lucide="save"></span>
+              <span>Tizim sozlamalarini saqlash</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.SETTINGS_2FA_ENABLED = {{ 'true' if current_user.two_factor_enabled else 'false' }};
+  window.SETTINGS_2FA_SECRET_READY = {{ 'true' if current_user.two_factor_secret else 'false' }};
+</script>
+{% endblock %}

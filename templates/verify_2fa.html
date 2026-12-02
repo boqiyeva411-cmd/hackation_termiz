@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}2FA tasdiqlash — AgroAIoT{% endblock %}
+{% block body %}
+<div class="auth-page auth-page-compact">
+  <div class="auth-shell">
+    <div class="auth-brand-block">
+      <a class="brand auth-brand" href="{{ url_for('index') }}">
+        <span class="brand-mark"><span data-lucide="sprout"></span></span>
+        <span class="brand-copy">Agro<span>AI</span>oT</span>
+      </a>
+    </div>
+
+    <div class="auth-card glass-card">
+      <div class="auth-icon"><span data-lucide="key-round"></span></div>
+      <div class="auth-heading">
+        <span class="eyebrow">IKKINCHI BOSQICH</span>
+        <h1>Kodni kiriting</h1>
+        <p>Authenticator ilovangizdagi 6 xonali tasdiqlash kodini kiriting.</p>
+      </div>
+
+      <form method="post" class="form-stack">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <label class="field">
+          <span>Tasdiqlash kodi</span>
+          <span class="input-wrap">
+            <span data-lucide="shield"></span>
+            <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required autofocus>
+          </span>
+        </label>
+
+        <button class="btn btn-primary btn-full" type="submit">
+          <span>Tasdiqlash</span>
+          <span data-lucide="check"></span>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        <a href="{{ url_for('login') }}">Kirish oynasiga qaytish</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

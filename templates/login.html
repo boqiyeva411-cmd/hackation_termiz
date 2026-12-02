@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% set public_page = true %}
+
+{% block title %}Tizimga kirish — AgroAIoT{% endblock %}
+
+{% block public_body %}
+<div class="auth-page">
+  <div class="auth-orbit orbit-one" aria-hidden="true"></div>
+  <div class="auth-orbit orbit-two" aria-hidden="true"></div>
+
+  <div class="auth-shell">
+    <!-- Top Brand Header -->
+    <div class="auth-brand-block">
+      <a class="brand auth-brand" href="{{ url_for('index') }}" aria-label="AgroAIoT Bosh sahifa">
+        <span class="brand-mark"><span data-lucide="sprout"></span></span>
+        <span class="brand-copy">Agro<span>AI</span>oT</span>
+      </a>
+      <div class="auth-trust">
+        <span class="pulse-dot"></span>
+        <span>Shifrlangan agronom kabineti</span>
+      </div>
+    </div>
+
+    <!-- Main Auth Card -->
+    <div class="auth-card glass-card">
+      <div class="auth-icon" aria-hidden="true">
+        <span data-lucide="shield-check"></span>
+      </div>
+
+      <div class="auth-heading">
+        <span class="eyebrow">XUSH KELIBSIZ</span>
+        <h1>Ish maydoniga kirish</h1>
+        <p>Issiqxona datchiklari, hududiy ob-havo va AI barg tashxisi paneliga kiring.</p>
+      </div>
+
+      <form method="post" action="{{ url_for('login') }}" class="form-stack" novalidate data-geolocation-form>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url|default(request.args.get('next', '')) }}">
+        <input type="hidden" name="latitude" value="{{ config.DEFAULT_LATITUDE }}" data-geo-latitude>
+        <input type="hidden" name="longitude" value="{{ config.DEFAULT_LONGITUDE }}" data-geo-longitude>
+
+        <div class="geo-status" data-geo-status title="Demo rejimda ob-havo ma’lumotlarini hududingizga moslash uchun ishlatiladi">
+          <span data-lucide="map-pin"></span>
+          <span>Hududiy ob-havo lokatsiyasi aniqlanmoqda…</span>
+        </div>
+
+        <label class="field">
+          <span>Elektron pochta</span>
+          <span class="input-wrap">
+            <span data-lucide="mail"></span>
+            <input
+              type="email"
+              name="email"
+              value="{{ request.form.get('email', '') }}"
+              placeholder="fermer@agroaiot.uz"
+              autocomplete="email"
+              required
+              autofocus>
+          </span>
+        </label>
+
+        <label class="field">
+          <div class="label-row">
+            <span>Parol</span>
+          </div>
+          <span class="input-wrap">
+            <span data-lucide="lock-keyhole"></span>
+            <input
+              id="loginPassword"
+              type="password"
+              name="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required>
+            <button
+              type="button"
+              class="input-action"
+              data-password-toggle
+              data-target="loginPassword"
+              aria-label="Parolni ko‘rsatish">
+              <span data-lucide="eye"></span>
+            </button>
+          </span>
+        </label>
+
+        <div class="form-row-between">
+          <label class="checkbox-row">
+            <input type="checkbox" name="remember" {{ 'checked' if request.form.get('remember') else '' }}>
+            <span>Qurilmani eslab qolish</span>
+          </label>
+          <span class="session-badge">
+            <span data-lucide="lock"></span>
+            <span>2FA himoyalangan</span>
+          </span>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="submit">
+          <span>Kirish</span>
+          <span data-lucide="arrow-right"></span>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        <span>Hali hisobingiz yo‘qmi?</span>
+        <a href="{{ url_for('signup') }}">Bepul ro‘yxatdan o‘tish</a>
+      </div>
+    </div>
+
+    <!-- Bottom Links -->
+    <div class="auth-footer">
+      <span>© 2026 AgroAIoT</span>
+      <a href="{{ url_for('index') }}">← Bosh sahifaga qaytish</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

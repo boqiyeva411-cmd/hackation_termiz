@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}O‘simlik tahlillari tarixi — AgroAIoT{% endblock %}
+{% block breadcrumb %}O‘simlik tahlillari{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/diagnosis.css') }}">{% endblock %}
+
+{% block body %}
+<div class="page-header">
+  <div><div class="eyebrow">TASHXISLAR ARXIVI</div><h1>O‘simlik tahlillari</h1><p>Avvalgi Vision AI tahlillari va ekinlar bo‘yicha qaydlar.</p></div>
+  <div class="page-header-actions"><a class="btn btn-primary" href="{{ url_for('diagnose') }}"><span data-lucide="scan-search"></span>Yangi tahlil</a></div>
+</div>
+
+{% if diagnoses %}
+<div class="diagnosis-history-grid">
+  {% for diagnosis in diagnoses %}
+  <article class="panel diagnosis-history-card">
+    <img src="{{ url_for('static', filename=diagnosis.image_path) }}" alt="{{ diagnosis.crop_name }}">
+    <div class="diagnosis-history-copy"><span class="context-kicker">{{ diagnosis.crop_name }}</span><h2>{{ diagnosis.disease_name }}</h2><p>{{ diagnosis.created_at.strftime('%Y-%m-%d %H:%M') if diagnosis.created_at else '' }}</p><details><summary>Batafsil tavsiyalar</summary><pre>{{ diagnosis.recommendations }}</pre></details></div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><span class="empty-icon" data-lucide="scan-search"></span><strong>Hozircha o‘simlik tahlillari yo‘q.</strong><span>Birinchi rasmingizni yuborib, AI tashxisini boshlang.</span><a class="btn btn-primary" href="{{ url_for('diagnose') }}">Tahlilni boshlash</a></div>
+{% endif %}
+{% endblock %}

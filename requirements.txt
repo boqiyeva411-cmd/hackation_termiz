@@ -1,0 +1,10 @@
+Flask>=3.1,<4
+Flask-Login>=0.6,<1
+Flask-SQLAlchemy>=3.1,<4
+python-dotenv>=1.0,<2
+google-genai>=2.27,<3
+pyserial>=3.5,<4
+cryptography>=43,<47
+pyotp>=2.9,<3
+
+requests>=2.32,<3

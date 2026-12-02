@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Ogohlantirishlar — AgroAIoT{% endblock %}
+{% block breadcrumb %}Ogohlantirishlar{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block body %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow">OGOHLANTIRISHLAR MARKAZI</div>
+    <h1>Ogohlantirishlar</h1>
+    <p>Datchik chegaralari va 3–4 kunlik kasallik xavfi prognozlari.</p>
+  </div>
+  <div class="page-header-actions"><span class="table-live-state"><span class="pulse-dot pulse-dot-small"></span>Chegaralarni jonli kuzatish</span></div>
+</div>
+
+<section class="panel disease-alert-forecast"><div class="panel-header"><div><div class="panel-title-row"><span class="panel-dot panel-dot-ai"></span><h2>3–4 kunlik kasallik xavfi</h2></div><span>Dashboard bilan bir xil prognoz modeli</span></div><span class="mode-badge">{{ disease_risk.risk_percent }}%</span></div><p><strong>{{ disease_risk.title }}</strong></p><p>{{ disease_risk.recommendation }}</p><div class="risk-days">{% for day in disease_forecast %}<div class="risk-day"><span>{{ day.day }}</span><strong>{{ day.percent }}%</strong><small>{{ day.label }}</small></div>{% endfor %}</div></section>
+
+<div class="alert-list">
+{% if alerts %}
+  {% for alert in alerts %}
+  <article class="alert-item {{ alert.type|lower }}">
+    <div class="alert-icon">
+      <span data-lucide="{{ 'triangle-alert' if alert.type == 'Critical' else 'alert-circle' if alert.type == 'Warning' else 'info' }}"></span>
+    </div>
+    <div class="alert-copy">
+      <div class="alert-heading"><strong>{{ alert.type|replace("Critical", "Kritik")|replace("Warning", "Ogohlantirish")|replace("Info", "Ma’lumot") }}</strong><small>{{ alert.created_at }}</small></div>
+      <p>{{ alert.message }}</p>
+    </div>
+    <span class="status-dot-label"><i></i>{{ alert.status|status_uz }}</span>
+  </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state"><span class="empty-icon" data-lucide="bell-off"></span><strong>Hozircha ogohlantirishlar mavjud emas.</strong><span>Datchik chegara holatlari shu yerda ko‘rinadi.</span></div>
+{% endif %}
+</div>
+{% endblock %}

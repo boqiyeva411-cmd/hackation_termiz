@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% set public_page = true %}
+
+{% block title %}Ro‘yxatdan o‘tish — AgroAIoT{% endblock %}
+
+{% block public_body %}
+<div class="auth-page auth-page-signup">
+  <div class="auth-orbit orbit-one" aria-hidden="true"></div>
+  <div class="auth-orbit orbit-three" aria-hidden="true"></div>
+
+  <div class="auth-shell">
+    <!-- Top Brand Header -->
+    <div class="auth-brand-block">
+      <a class="brand auth-brand" href="{{ url_for('index') }}" aria-label="AgroAIoT Bosh sahifa">
+        <span class="brand-mark"><span data-lucide="sprout"></span></span>
+        <span class="brand-copy">Agro<span>AI</span>oT</span>
+      </a>
+      <div class="auth-trust">
+        <span class="pulse-dot"></span>
+        <span>Bepul Demo rejim bilan boshlang</span>
+      </div>
+    </div>
+
+    <!-- Main Signup Card -->
+    <div class="auth-card glass-card">
+      <div class="auth-icon" aria-hidden="true">
+        <span data-lucide="user-plus"></span>
+      </div>
+
+      <div class="auth-heading">
+        <span class="eyebrow">YANGI HISOB</span>
+        <h1>Fermer kabinetini yaratish</h1>
+        <p>Hududingiz ob-havosi va AI barg tashxisi bilan issiqxonangizni hoziroq nazoratga oling.</p>
+      </div>
+
+      <form method="post" action="{{ url_for('signup') }}" class="form-stack" data-geolocation-form>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="latitude" value="{{ config.DEFAULT_LATITUDE }}" data-geo-latitude>
+        <input type="hidden" name="longitude" value="{{ config.DEFAULT_LONGITUDE }}" data-geo-longitude>
+
+        <div class="geo-status" data-geo-status title="Lokatsiya ruxsati berilmasa, standart hudud ishlatiladi">
+          <span data-lucide="map-pin"></span>
+          <span>Lokatsiya aniqlanmoqda… Standart: <strong>{{ config.DEFAULT_LOCATION_NAME }}</strong></span>
+        </div>
+
+        <label class="field">
+          <span>Ism-sharif</span>
+          <span class="input-wrap">
+            <span data-lucide="user-round"></span>
+            <input
+              type="text"
+              name="full_name"
+              value="{{ request.form.get('full_name', '') }}"
+              placeholder="Bekzod Karimov"
+              autocomplete="name"
+              required
+              autofocus>
+          </span>
+        </label>
+
+        <label class="field">
+          <span>Elektron pochta</span>
+          <span class="input-wrap">
+            <span data-lucide="mail"></span>
+            <input
+              type="email"
+              name="email"
+              value="{{ request.form.get('email', '') }}"
+              placeholder="fermer@agroaiot.uz"
+              autocomplete="email"
+              required>
+          </span>
+        </label>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Parol</span>
+            <span class="input-wrap">
+              <span data-lucide="lock-keyhole"></span>
+              <input
+                id="signupPassword"
+                type="password"
+                name="password"
+                placeholder="Kamida 8 belgi"
+                autocomplete="new-password"
+                minlength="8"
+                required>
+              <button
+                type="button"
+                class="input-action"
+                data-password-toggle
+                data-target="signupPassword"
+                aria-label="Parolni ko‘rsatish">
+                <span data-lucide="eye"></span>
+              </button>
+            </span>
+          </label>
+
+          <label class="field">
+            <span>Parolni tasdiqlang</span>
+            <span class="input-wrap">
+              <span data-lucide="shield-check"></span>
+              <input
+                id="signupConfirm"
+                type="password"
+                name="confirm_password"
+                placeholder="Qayta kiriting"
+                autocomplete="new-password"
+                minlength="8"
+                required>
+              <button
+                type="button"
+                class="input-action"
+                data-password-toggle
+                data-target="signupConfirm"
+                aria-label="Tasdiqlash parolini ko‘rsatish">
+                <span data-lucide="eye"></span>
+              </button>
+            </span>
+          </label>
+        </div>
+
+        <div class="security-note">
+          <span data-lucide="sparkles"></span>
+          <span>Hisob avtomatik ravishda <strong>Demo (Bepul)</strong> rejimida faollashadi. Istalgan vaqtda sozlamalardan <strong>IoT Pro</strong> qurilmasini ulashingiz mumkin.</span>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="submit">
+          <span>Kabinet yaratish</span>
+          <span data-lucide="arrow-right"></span>
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        <span>Hisobingiz allaqachon bormi?</span>
+        <a href="{{ url_for('login') }}">Tizimga kirish</a>
+      </div>
+    </div>
+
+    <!-- Bottom Links -->
+    <div class="auth-footer">
+      <span>© 2026 AgroAIoT</span>
+      <a href="{{ url_for('index') }}">← Bosh sahifaga qaytish</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

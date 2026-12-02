@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}O‘simlik tashxisi — AgroAIoT{% endblock %}
+{% block breadcrumb %}O‘simlik tashxisi{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/diagnosis.css') }}">{% endblock %}
+
+{% block body %}
+<div class="page-header diagnosis-header">
+  <div>
+    <div class="eyebrow">GEMINI VISION • O‘SIMLIK TAHLILI</div>
+    <h1>O‘simlik sog‘lig‘ini tekshiring</h1>
+    <p>Barg yoki o‘simlik rasmini yuklang. AgroAIoT rasm belgilarini Arduino tuproq namligi bilan birga tahlil qiladi.</p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn btn-secondary" href="{{ url_for('diagnoses') }}"><span data-lucide="history"></span>Tahlil tarixi</a>
+  </div>
+</div>
+
+<div class="diagnosis-grid">
+  <section class="panel diagnosis-upload-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row"><span class="panel-dot panel-dot-ai"></span><h2>Yangi tahlil</h2></div>
+        <span>Rasm aniq va yaxshi yorug‘likda bo‘lishi tavsiya etiladi.</span>
+      </div>
+      <span class="ai-live-badge"><span data-lucide="sparkles"></span>Vision AI</span>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="diagnosis-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field">
+        <span>Ekin turi</span>
+        <span class="input-wrap"><span data-lucide="leaf"></span><input type="text" name="crop_name" list="cropList" value="{{ active_crop.crop_name if active_crop else '' }}" placeholder="Masalan: Pomidor" required></span>
+      </label>
+      {% if active_crop %}
+        <div class="active-crop-hint"><span data-lucide="circle-check"></span><span><strong>{{ active_crop.crop_name }}</strong> faol ekin sifatida tanlangan. Tahlil shu ekin kontekstida bajariladi.</span></div>
+      {% endif %}
+      <datalist id="cropList">
+        {% for crop in crops %}<option value="{{ crop.crop_name }}">{% endfor %}
+        <option value="Pomidor"><option value="Bodring"><option value="Kartoshka"><option value="Uzum"><option value="Olma"><option value="G‘o‘za"><option value="Bug‘doy">
+      </datalist>
+
+      <label class="field">
+        <span>Ekish sanasi <small>(ixtiyoriy)</small></span>
+        <span class="input-wrap"><span data-lucide="calendar-days"></span><input type="date" name="planting_date"></span>
+      </label>
+
+      <div class="upload-dropzone" data-image-dropzone>
+        <input id="plantImage" type="file" name="plant_image" accept="image/png,image/jpeg,image/webp" required data-image-input>
+        <div class="upload-placeholder" data-upload-placeholder>
+          <span class="upload-icon"><span data-lucide="image-up"></span></span>
+          <strong>Rasmni shu yerga tashlang</strong>
+          <span>yoki fayl tanlang • PNG, JPG, JPEG, WEBP • 8 MB gacha</span>
+        </div>
+        <img class="upload-preview" data-upload-preview alt="Tanlangan o‘simlik rasmi">
+      </div>
+
+      <div class="moisture-context-card">
+        <div class="moisture-context-icon"><span data-lucide="droplets"></span></div>
+        <div>
+          <span class="context-kicker">Arduino datchigi</span>
+          <strong>{{ latest.soil_moisture }}% — joriy o‘lchov</strong>
+          <p>Tahlil yuborilganda joriy tuproq namligi o‘lchanadi va suvsizlik/ortiqcha namlik xavfi hisoblanadi.</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" type="submit"><span data-lucide="scan-search"></span>Tahlil qilish</button>
+    </form>
+  </section>
+
+  <aside class="panel diagnosis-info-panel">
+    <div class="panel-header">
+      <div><div class="panel-title-row"><span class="panel-dot"></span><h2>Tahlil nimalarni tekshiradi?</h2></div><span>AI natijasi bir nechta kontekstni birlashtiradi.</span></div>
+    </div>
+    <div class="diagnosis-info-list">
+      <div><span data-lucide="microscope"></span><p><strong>Kasallik belgilari</strong><small>Bargdagi dog‘, rang o‘zgarishi, deformatsiya va boshqa ko‘rinadigan belgilar.</small></p></div>
+      <div><span data-lucide="droplets"></span><p><strong>Namlik xavfi</strong><small>Arduino tuproq namligi asosida suvsizlik yoki ortiqcha namlik xavfi.</small></p></div>
+      <div><span data-lucide="sprout"></span><p><strong>Ekin konteksti</strong><small>O‘zbekistonning issiq-quruq mavsumlari va ekin xususiyatlariga mos umumiy tavsiyalar.</small></p></div>
+      <div><span data-lucide="shield-check"></span><p><strong>Xavfsizlik</strong><small>Kimyoviy vositalar bo‘yicha nom va faol modda misoli beriladi; yorliq va amaldagi ruxsat albatta tekshiriladi.</small></p></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/diagnosis.js') }}"></script>{% endblock %}

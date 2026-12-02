@@ -1,0 +1,410 @@
+{% extends "base.html" %}
+{% block title %}Boshqaruv paneli — AgroAIoT{% endblock %}
+{% block breadcrumb %}Boshqaruv paneli{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block body %}
+{% set is_demo_mode = current_user.subscription_plan|default('free_virtual') == 'free_virtual' %}
+
+<!-- 1. TOP PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-copy">
+    <div class="eyebrow">ISSIQXONA VA DALA TELEMETRIYASI</div>
+    <h1>Assalomu alaykum, {{ current_user.full_name.split()[0] }}</h1>
+    <p>Mikroiqlim ko‘rsatkichlari, 3–4 kunlik kasallik prognozi va AI agronom tavsiyalari.</p>
+  </div>
+
+  <div class="page-header-actions">
+    <span class="live-status"><span class="pulse-dot"></span>Jonli oqim</span>
+    <a href="{{ url_for('settings') }}#system" class="mode-badge {{ 'mode-demo' if is_demo_mode else 'mode-iot' }}" title="Rejimni o‘zgartirish">
+      <span data-lucide="{{ 'cloud-sun' if is_demo_mode else 'cpu' }}"></span>
+      <span>{{ 'Demo rejim (Hududiy)' if is_demo_mode else 'Pro IoT ($49/yil)' }}</span>
+    </a>
+  </div>
+</div>
+
+<!-- 2. PRIMARY SENSOR KPI CARDS (6 CLEAN CARDS, NO DUPLICATES) -->
+<section class="metric-grid" aria-label="Jonli datchik ko‘rsatkichlari">
+  <article class="metric-card sensor-metric" data-metric="soil_moisture">
+    <div class="metric-top">
+      <div class="metric-label">
+        <span class="metric-icon icon-green"><span data-lucide="droplets"></span></span>
+        <span>Tuproq namligi</span>
+      </div>
+      <span class="pulse-live"><i></i>JONLI</span>
+    </div>
+    <strong class="mono-num" id="soilMoistureValue">{{ latest.soil_moisture }}<small>%</small></strong>
+    <div class="metric-bottom">
+      <span id="soilMoistureStatus" data-status="{{ latest.status }}" class="status-pill {{ latest.status|lower }}">{{ latest.status|status_uz }}</span>
+      <span class="metric-note">SM-001 datchigi</span>
+    </div>
+  </article>
+
+  <article class="metric-card sensor-metric" data-metric="temperature">
+    <div class="metric-top">
+      <div class="metric-label">
+        <span class="metric-icon icon-orange"><span data-lucide="thermometer"></span></span>
+        <span>Havo harorati</span>
+      </div>
+      <span class="pulse-live"><i></i>JONLI</span>
+    </div>
+    <strong class="mono-num" id="temperatureValue">{{ latest.temperature }}<small>°C</small></strong>
+    <div class="metric-bottom">
+      <span class="status-pill normal">O‘LCHANDI</span>
+      <span class="metric-note">Issiqxona muhiti</span>
+    </div>
+  </article>
+
+  <article class="metric-card sensor-metric" data-metric="humidity">
+    <div class="metric-top">
+      <div class="metric-label">
+        <span class="metric-icon icon-blue"><span data-lucide="cloud-rain"></span></span>
+        <span>Havo namligi</span>
+      </div>
+      <span class="pulse-live"><i></i>JONLI</span>
+    </div>
+    <strong class="mono-num" id="humidityValue">{{ latest.humidity }}<small>%</small></strong>
+    <div class="metric-bottom">
+      <span class="status-pill normal">O‘LCHANDI</span>
+      <span class="metric-note">Nisbiy namlik</span>
+    </div>
+  </article>
+
+  <article class="metric-card sensor-metric" data-metric="water_level">
+    <div class="metric-top">
+      <div class="metric-label">
+        <span class="metric-icon icon-cyan"><span data-lucide="waves"></span></span>
+        <span>Suv rezervuari</span>
+      </div>
+      <span class="pulse-live"><i></i>JONLI</span>
+    </div>
+    <strong class="mono-num" id="waterLevelValue">{{ latest.water_level }}<small>%</small></strong>
+    <div class="metric-bottom">
+      <span class="status-pill normal">NAZORATDA</span>
+      <span class="metric-note">Sug‘orish baki</span>
+    </div>
+  </article>
+
+  <article class="metric-card sensor-metric" data-metric="soil_temperature">
+    <div class="metric-top">
+      <div class="metric-label">
+        <span class="metric-icon icon-orange"><span data-lucide="thermometer-sun"></span></span>
+        <span>Tuproq harorati</span>
+      </div>
+      <span class="pulse-live"><i></i>JONLI</span>
+    </div>
+    <strong class="mono-num" id="soilTemperatureValue">{{ latest.soil_temperature if latest.soil_temperature is defined and latest.soil_temperature is not none else '--' }}<small>°C</small></strong>
+    <div class="metric-bottom">
+      <span class="status-pill normal">ILDIZ ZONASI</span>
+      <span class="metric-note">15 sm chuqurlik</span>
+    </div>
+  </article>
+
+  <article class="metric-card sensor-metric" data-metric="light">
+    <div class="metric-top">
+      <div class="metric-label">
+        <span class="metric-icon icon-yellow"><span data-lucide="sun"></span></span>
+        <span>Yorug‘lik oqimi</span>
+      </div>
+      <span class="pulse-live"><i></i>JONLI</span>
+    </div>
+    <strong class="mono-num" id="lightValue">{{ latest.light if latest.light is defined and latest.light is not none else '--' }}<small> lx</small></strong>
+    <div class="metric-bottom">
+      <span class="status-pill normal">FOTOSINTEZ</span>
+      <span class="metric-note">Yorug‘lik datchigi</span>
+    </div>
+  </article>
+</section>
+
+<!-- 3. AI AGRONOMIST & 3-4 DAY DISEASE RISK FORECAST -->
+<section class="dash-grid priority-grid" aria-label="AI tavsiyasi va kasallik prognozi">
+  <article class="panel ai-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row">
+          <span class="panel-dot panel-dot-ai"></span>
+          <h2>AI Agronom tavsiyasi</h2>
+        </div>
+        <span>{{ 'Gemini AI orqali yaratildi' if ai_source == 'gemini' else ('Avval faol ekinni tanlang' if ai_source == 'setup' else 'Lokal agronomik qoidalar asosida') }}</span>
+      </div>
+      <button class="btn btn-small btn-primary" id="refreshAi" type="button">
+        <span data-lucide="sparkles"></span>
+        <span>AI’ni yangilash</span>
+      </button>
+    </div>
+
+    <div id="aiResult" class="ai-result">
+      <p class="ai-text">{{ recommendation }}</p>
+      <span class="source-badge">{{ 'Gemini AI' if ai_source == 'gemini' else ('Ekin tanlanmagan' if ai_source == 'setup' else 'Lokal tahlil') }}</span>
+    </div>
+
+    <div class="ai-meta">
+      <span><span data-lucide="droplets"></span>Tuproq: <strong>{{ latest.soil_moisture }}%</strong></span>
+      <span><span data-lucide="thermometer"></span>Harorat: <strong>{{ latest.temperature }}°C</strong></span>
+      <span><span data-lucide="cloud-sun"></span>Tashqi muhit: <strong>{{ weather.description }}</strong></span>
+    </div>
+  </article>
+
+  <article class="panel disease-risk-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row">
+          <span class="panel-dot panel-dot-ai"></span>
+          <h2>3–4 kunlik kasallik xavfi</h2>
+        </div>
+        <span>Mikroiqlim va VPD asosidagi erta ogohlantirish</span>
+      </div>
+      <span class="mode-badge">AI RISK</span>
+    </div>
+
+    <div class="risk-summary">
+      <strong class="mono-num" id="diseaseRiskPercent">{{ disease_risk.risk_percent }}%</strong>
+      <span id="diseaseRiskTitle">{{ disease_risk.title }}</span>
+    </div>
+
+    <p id="diseaseRiskRecommendation">{{ disease_risk.recommendation }}</p>
+
+    <div class="risk-days" id="riskDays">
+      {% for day in disease_forecast %}
+        <div class="risk-day">
+          <span>{{ day.day }}</span>
+          <strong class="mono-num">{{ day.percent }}%</strong>
+          <small>{{ day.label }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<!-- 4. MOISTURE TREND CHART & FIELD CONDITION GAUGE -->
+<section class="dash-grid" aria-label="Namlik grafigi va dala holati">
+  <article class="panel chart-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row">
+          <span class="panel-dot"></span>
+          <h2>Tuproq namligi dinamikasi</h2>
+        </div>
+        <span>So‘nggi o‘lchovlar tarixi • avtomatik yangilanadi</span>
+      </div>
+      <div class="chart-meta"><span class="legend-line"></span>Namlik %</div>
+    </div>
+    <div class="chart-wrap chart-loading" id="moistureChartWrap">
+      <div class="chart-skeleton" aria-hidden="true"></div>
+      <canvas id="moistureChart"></canvas>
+    </div>
+  </article>
+
+  <article class="panel field-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row">
+          <span class="panel-dot panel-dot-soft"></span>
+          <h2>Dala holati indeksi</h2>
+        </div>
+        <span>Chegara qiymatlari bo‘yicha baholash</span>
+      </div>
+    </div>
+
+    <div class="field-condition">
+      <div id="conditionRing" class="condition-ring {{ latest.status|lower }}">
+        <strong class="mono-num" id="conditionValue">{{ latest.soil_moisture }}%</strong>
+        <span>Namlik</span>
+      </div>
+      <div class="condition-list">
+        <div><span class="dot green"></span><span>Optimal namlik</span><b class="mono-num">≥ 70%</b></div>
+        <div><span class="dot yellow"></span><span>E’tibor talab</span><b class="mono-num">30–69%</b></div>
+        <div><span class="dot red"></span><span>Kritik / quruq</span><b class="mono-num">&lt; 30%</b></div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- 5. ACTIVE CROP CONTEXT & LOCAL WEATHER -->
+<section class="dash-grid" aria-label="Faol ekin va mahalliy ob-havo">
+  <article class="panel crop-context-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row">
+          <span class="panel-dot panel-dot-green"></span>
+          <h2>Faol ekin konteksti</h2>
+        </div>
+        <span>AI tavsiyasi va kasallik tashxisi shu ekinga moslashtiriladi</span>
+      </div>
+    </div>
+
+    <div class="crop-context-body">
+      <div class="active-crop-card">
+        <span class="crop-icon"><span data-lucide="sprout"></span></span>
+        <div>
+          {% if active_crop %}
+            <strong>{{ active_crop.crop_name }}</strong>
+            <span>{{ 'Ekish sanasi: ' ~ active_crop.planting_date.strftime('%d.%m.%Y') if active_crop.planting_date else 'Ekish sanasi kiritilmagan' }}</span>
+          {% else %}
+            <strong>Ekin tanlanmagan</strong>
+            <span>Aniqroq AI tavsiyasi uchun ekin turini kiriting.</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <form class="crop-quick-form" method="post" action="{{ url_for('create_crop') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input class="form-control" type="text" name="crop_name" list="dashboardCropList" placeholder="Yangi ekin (masalan: Pomidor)" required>
+        <input class="form-control" type="date" name="planting_date" aria-label="Ekish sanasi">
+        <button class="btn btn-secondary" type="submit"><span data-lucide="plus"></span>Qo‘shish</button>
+      </form>
+
+      {% if crops %}
+        <div class="crop-switcher">
+          {% for crop in crops %}
+            <form method="post" action="{{ url_for('activate_crop', crop_id=crop.id) }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button class="crop-chip {{ 'active' if crop.is_active else '' }}" type="submit">
+                <span data-lucide="leaf"></span>
+                <span>{{ crop.crop_name }}</span>
+                {% if crop.is_active %}<small>Faol</small>{% endif %}
+              </button>
+            </form>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <datalist id="dashboardCropList">
+        <option value="Pomidor"><option value="Bodring"><option value="Bulgar qalampiri"><option value="Qulupnay"><option value="Kartoshka"><option value="Uzum"><option value="Limon">
+      </datalist>
+    </div>
+  </article>
+
+  <article class="panel weather-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row">
+          <span class="panel-dot panel-dot-blue"></span>
+          <h2>Mahalliy ob-havo</h2>
+        </div>
+        <span>{{ current_user.location_label or config.DEFAULT_LOCATION_NAME }}</span>
+      </div>
+      <span class="weather-source" id="weatherSource">{{ 'Open-Meteo Live' if weather.source == 'open-meteo' else 'Standart rejim' }}</span>
+    </div>
+
+    <div class="weather-grid">
+      <div class="weather-main">
+        <div class="weather-icon"><span data-lucide="cloud-sun"></span></div>
+        <div>
+          <span class="weather-kicker">Tashqi harorat</span>
+          <strong class="mono-num" id="weatherTemperature">{{ weather.temperature_2m if weather.temperature_2m is not none else '--' }}<small>°C</small></strong>
+          <span id="weatherCondition" class="weather-condition">{{ weather.description }}</span>
+        </div>
+      </div>
+
+      <div class="weather-stat">
+        <span><span data-lucide="sun-medium"></span>Quyosh radiatsiyasi</span>
+        <strong class="mono-num" id="weatherRadiation">{{ weather.shortwave_radiation|round(1) ~ ' W/m²' if weather.shortwave_radiation is not none else '--' }}</strong>
+        <small>So‘nggi soat o‘rtachasi</small>
+      </div>
+
+      <div class="weather-stat">
+        <span><span data-lucide="cloud"></span>Bulutlilik</span>
+        <strong class="mono-num" id="weatherCloud">{{ weather.cloud_cover|round(1) ~ '%' if weather.cloud_cover is not none else '--' }}</strong>
+        <small>Osmon holati</small>
+      </div>
+
+      <div class="weather-stat">
+        <span><span data-lucide="wind"></span>Shamol tezligi</span>
+        <strong class="mono-num">{{ weather.wind_speed_10m|round(1) ~ ' km/soat' if weather.wind_speed_10m is not none else '--' }}</strong>
+        <small>10 m balandlikda</small>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- 6. LIVE GREENHOUSE CAMERA & DEMO SIMULATOR -->
+<section class="dash-grid forecast-demo-grid" aria-label="Kamera va demo simulyator">
+  <article class="panel camera-panel" id="cameraPanel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title-row">
+          <span class="panel-dot panel-dot-ai"></span>
+          <h2>Issiqxona kamerasi</h2>
+        </div>
+        <span>O‘simlik holatini vizual kuzatish oqimi</span>
+      </div>
+      <span class="mode-badge">LIVE CAMERA</span>
+    </div>
+
+    <div class="camera-frame">
+      <video id="greenhouseVideo" autoplay playsinline muted></video>
+      <div id="cameraPlaceholder" class="camera-placeholder">
+        <span data-lucide="video"></span>
+        <strong>Kamera faol emas</strong>
+        <small>Kuzatuvni boshlash uchun tugmani bosing va kamera ruxsatini bering.</small>
+      </div>
+    </div>
+
+    <div class="camera-controls">
+      <button class="btn btn-primary" id="startCamera" type="button">
+        <span data-lucide="video"></span>
+        <span>Kamerani yoqish</span>
+      </button>
+      <button class="btn btn-secondary" id="stopCamera" type="button" disabled>
+        <span data-lucide="video-off"></span>
+        <span>O‘chirish</span>
+      </button>
+      <span id="cameraStatus" class="camera-status">Kamera o‘chirilgan</span>
+    </div>
+  </article>
+
+  <div class="side-stack">
+    <article class="panel demo-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title-row">
+            <span class="panel-dot panel-dot-soft"></span>
+            <h2>Demo stress-test</h2>
+          </div>
+          <span>Xavfli mikroiqlim holatini sinovdan o‘tkazish</span>
+        </div>
+      </div>
+      <p>Datchik ko‘rsatkichlarini vaqtincha kritik qiymatlarga o‘tkazib, ogohlantirish va AI reaksiyasini tekshiring. Bazadagi haqiqiy yozuvlar o‘zgarmaydi.</p>
+      <div class="demo-actions">
+        <button class="btn btn-primary" type="button" id="simulateDanger">
+          <span data-lucide="flask-conical"></span>
+          <span>Xavfli holatni sinash</span>
+        </button>
+        <button class="btn btn-secondary" type="button" id="resetDemo" hidden>
+          <span>Real holatga qaytish</span>
+        </button>
+      </div>
+      <div id="demoStatus" class="camera-status" role="status"></div>
+    </article>
+
+    <article class="panel quick-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title-row">
+            <span class="panel-dot panel-dot-soft"></span>
+            <h2>Tezkor o‘tish</h2>
+          </div>
+        </div>
+      </div>
+      <div class="quick-links">
+        <a href="{{ url_for('diagnose') }}"><span><span data-lucide="scan-search"></span>Yangi barg tashxisi</span><span data-lucide="arrow-up-right"></span></a>
+        <a href="{{ url_for('sensors') }}"><span><span data-lucide="radio-tower"></span>Barcha datchiklar</span><span data-lucide="arrow-up-right"></span></a>
+        <a href="{{ url_for('analytics') }}"><span><span data-lucide="chart-no-axes-combined"></span>Chuqur tahlil</span><span data-lucide="arrow-up-right"></span></a>
+        <a href="{{ url_for('alerts') }}"><span><span data-lucide="bell-ring"></span>Ogohlantirishlar</span><span data-lucide="arrow-up-right"></span></a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer class="dash-footer">
+  <span>So‘nggi telemetriya: <strong class="mono-num" id="lastUpdate">{{ latest.created_at }}</strong></span>
+  <span>Yangilanish intervali: <strong>10 soniya</strong></span>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+<script>window.AGRO_DATA = {{ history|tojson }};</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}AI Tavsiyalar — AgroAIoT{% endblock %}
+{% block breadcrumb %}AI Tavsiyalar{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block body %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow">AI YORDAMCHISI</div>
+    <h1>Tavsiyalar</h1>
+    <p>Gemini AI va lokal zaxira rejimi orqali yaratilgan tavsiyalar tarixi.</p>
+  </div>
+  <div class="page-header-actions"><span class="ai-live-badge"><span data-lucide="sparkles"></span>AI tayyor</span></div>
+</div>
+
+<div class="recommendation-list">
+{% if recommendations %}
+  {% for item in recommendations %}
+  <article class="recommendation-card">
+    <div class="rec-header">
+      <div class="rec-source"><span class="source-badge">{{ 'Gemini AI' if item.source == 'gemini' else 'Lokal qoidalar' }}</span><span class="rec-title">Datchik tahlili</span></div>
+      <small>{{ item.created_at }}</small>
+    </div>
+    <p>{{ item.recommendation }}</p>
+    <div class="ai-meta">
+      <span><span data-lucide="droplets"></span>Tuproq: {{ item.sensor_data.soil_moisture }}%</span>
+      <span><span data-lucide="thermometer"></span>Harorat: {{ item.sensor_data.temperature }}</span>
+      <span><span data-lucide="cloud-rain"></span>Namlik: {{ item.sensor_data.humidity }}</span>
+    </div>
+  </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state"><span class="empty-icon" data-lucide="sparkles"></span><strong>Hozircha saqlangan AI tavsiyalar yo‘q.</strong><span>Boshqaruv panelidagi AI’ni yangilash tugmasidan yangi tavsiya yarating.</span></div>
+{% endif %}
+</div>
+{% endblock %}
